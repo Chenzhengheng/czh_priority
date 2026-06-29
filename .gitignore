@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+build-output/
+app/
+weekly-app/
+.vite/
+.electron-data/
+*.log
+.DS_Store
+Thumbs.db
+
+
+
+
+

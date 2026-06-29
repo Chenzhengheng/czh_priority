@@ -1,0 +1,53 @@
+{
+  "name": "weekly-planner",
+  "version": "1.2.0",
+  "description": "基于《高效能人士的七个习惯》要事第一原则的周计划桌面工具",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5174 && electron . --user-data-dir=.electron-data\"",
+    "start": "vite",
+    "desktop": "electron . --user-data-dir=.electron-data",
+    "build": "vite build && electron-builder --win",
+    "pack": "vite build && electron-builder --win --dir"
+  },
+  "dependencies": {
+    "date-fns": "^3.6.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@types/uuid": "^9.0.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "concurrently": "^8.2.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.0",
+    "png-to-ico": "^3.0.1",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.rhyszhchen.weekly-planner",
+    "productName": "周计划",
+    "directories": {
+      "output": "weekly-app"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "app.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "shortcutName": "周计划"
+    }
+  }
+}
