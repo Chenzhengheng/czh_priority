@@ -1,89 +1,129 @@
 # 周计划 - 要事第一
 
-## 背景
+一个基于《高效能人士的七个习惯》中“要事第一”原则的桌面周计划工具。
 
-源自《高效能人士的七个习惯》中"要事第一"的时间管理原则。核心理念是通过"重要 + 紧急"两个维度划分事务，帮助使用者聚焦于**重要但不紧急**的事项，以提前规划代替被动救火，整体提高产能。
+它的工作流很简单：先确定本周角色，再为角色设定目标，最后把目标拆成任务放进一周视图里。当前最好用的打包版本是 `weekly-app/win-unpacked/周计划.exe`。
 
-本工具是这套方法论的数字化落地：以周为单位做计划，先确定角色、再选目标、最后安排时间拆解执行。
+## 当前版本
 
-## 工具用途
+- 应用版本：`1.2.0`
+- 技术栈：Electron 28 + React 18 + Vite 5 + TypeScript
+- 数据存储：Electron 环境下保存到本地 `userData/planner-data.json`；浏览器开发环境下使用 `localStorage`
+- 最新成品目录：`weekly-app/win-unpacked/`
 
-一个桌面端周计划工具，工作流三步走：
+## 常用命令
 
-1. **确定角色** — 梳理自己在生活中的不同身份（如：个人成长、配偶/父母、经理：研发、经理：行政...）
-2. **选择目标** — 为每个角色选择本周最想推进的一两件要事
-3. **安排时间** — 将目标拆解为具体任务，放入周日历的对应时间格
-
-## 当前架构 + 功能列表
-
-### 技术栈
-
-| 层 | 技术 |
-|---|---|
-| 框架 | Electron 28 + React 18 |
-| 构建 | Vite 5 + TypeScript |
-| 日期处理 | date-fns 3 |
-| 持久化 | 本地 JSON（Electron userData / 浏览器 localStorage） |
-
-### 目录结构
-
+```bash
+npm install
+npm run dev
+npm run build
+npm run pack
 ```
+
+- `npm run dev`：启动 Vite 和 Electron 开发环境。
+- `npm run build`：构建前端并打包 Windows 安装目标。
+- `npm run pack`：构建前端并输出未安装版目录，当前输出到 `weekly-app/`。
+
+## 目录说明
+
+```text
 时间规划小工具/
-├── package.json
-├── vite.config.ts
-├── tsconfig.json
-├── index.html
-├── electron/
-│   ├── main.js          # Electron 主进程
-│   └── preload.js       # 安全桥接
-└── src/
-    ├── main.tsx          # React 入口
-    ├── App.tsx           # 主组件（左右分栏）
-    ├── types.ts          # 类型定义
-    ├── vite-env.d.ts
-    ├── store/
-    │   └── useStore.ts   # 状态管理 + 持久化
-    ├── components/
-    │   ├── LeftPanel.tsx  # 左侧：角色 & 目标
-    │   ├── RightPanel.tsx # 右侧：周导航 + 日历网格
-    │   └── TaskModal.tsx  # 添加/编辑任务弹窗
-    └── styles/
-        ├── global.css
-        ├── App.css
-        ├── LeftPanel.css
-        ├── RightPanel.css
-        └── TaskModal.css
+├── electron/              # Electron 主进程、预加载脚本、托盘/窗口逻辑
+│   ├── main.js            # 创建主窗口、侧边触发条、托盘、IPC、本地 JSON 读写
+│   ├── preload.js         # 暴露安全 API 给 React 前端
+│   ├── trigger-preload.js # 侧边触发条窗口使用的 API
+│   ├── icon.png           # Electron 窗口/托盘图标
+│   └── icon.svg           # 图标源文件
+├── src/                   # React 前端源码
+│   ├── main.tsx           # React 入口
+│   ├── App.tsx            # 应用壳层，连接左右面板和任务弹窗
+│   ├── types.ts           # Role / Goal / Task / AppData 类型定义
+│   ├── store/
+│   │   └── useStore.ts    # 状态管理、数据迁移、本地持久化
+│   ├── components/
+│   │   ├── LeftPanel.tsx  # 左侧角色、目标、使命宣言
+│   │   ├── RightPanel.tsx # 右侧周视图、任务卡片、拖拽排序
+│   │   └── TaskModal.tsx  # 添加/编辑/删除任务弹窗
+│   ├── styles/            # 全局样式和组件样式
+│   └── utils/colors.ts    # 根据目标 id 生成稳定柔和配色
+├── index.html             # Vite HTML 入口
+├── vite.config.ts         # Vite 配置
+├── tsconfig.json          # TypeScript 配置
+├── package.json           # npm 脚本、依赖、electron-builder 配置
+├── package-lock.json      # 锁定依赖版本，建议提交
+├── app.ico                # Windows 打包图标
+├── dist/                  # 前端构建产物，可重新生成，不建议提交
+├── weekly-app/            # 最新 Electron 打包输出，可重新生成，不建议提交
+├── release/               # 旧打包输出，可归档或删除
+├── build-output/          # 旧打包输出，可归档或删除
+├── app/                   # 旧打包输出，可归档或删除
+└── node_modules/          # 本地依赖，不提交
 ```
 
-### 功能列表（V1）
+## 核心功能
 
-- [x] 左侧角色 & 目标自由增删
-- [x] 右侧周日历（周一~周日，30分钟粒度，8:00~22:30）
-- [x] 周导航（上/下周切换，周偏移标签：本周/上x周/下x周）
-- [x] "本周"快捷按钮（仅非本周时显示）
-- [x] 本日要务区域（每天顶部）
-- [x] 约会/任务区域（时间网格，点击添加）
-- [x] 任务弹窗：标题、日期、时间、类型、关联角色/目标
-- [x] 任务 tag 标签显示关联角色
-- [x] 点击已有任务可编辑/删除
-- [x] 今日列高亮
-- [x] 数据本地持久化
-- [x] 亮色简约 UI 风格
+- 按周管理角色和目标。
+- 支持新增、编辑、删除角色和目标。
+- 支持目标完成状态：进行中 / 已完成。
+- 支持使命宣言编辑。
+- 按周展示任务卡片，周日作为一周起点。
+- 支持上一周、下一周、回到本周。
+- 支持任务新增、编辑、删除。
+- 支持任务关联角色和目标。
+- 支持任务完成勾选。
+- 支持任务在同一天内排序，也支持拖到其他日期。
+- Electron 桌面端支持托盘和屏幕右侧触发条。
 
-## 未来规划
+## 数据结构
 
-- [ ] 拖拽移动任务（时间格之间）
-- [ ] 左侧目标拖入右侧日历快速创建任务
-- [ ] "不断更新"区域（身体/智力/精神/社会情感四维度追踪）
-- [ ] 任务完成状态 & 周回顾统计
-- [ ] 多主题切换（暗色模式）
-- [ ] 数据导出/备份
-- [ ] Electron 打包为 .exe 独立安装包
-- [ ] 桌面小组件（Always on top 模式）
+应用主数据结构在 `src/types.ts`：
 
-## Git 日志
+```ts
+interface AppData {
+  weekRoles: { [weekStart: string]: Role[] }
+  tasks: Task[]
+  currentWeekStart: string
+  mission: string[]
+}
+```
 
-| 日期 | Commit | 说明 |
-|------|--------|------|
-| 2026-05-28 | `feat: v1.0 初始版本` | 完整搭建项目骨架，实现左右分栏布局、角色目标管理、周日历视图、任务增删改、本地持久化 |
-| 2026-05-28 | `feat: v1.1` | 卡片视图重构（去掉时间网格改卡片列表+拖拽排序）、树状角色面板、使命宣言区域、周导航优化（偏移标签+回到本周）、双击编辑角色/目标、角色&目标颜色关联、周日置首、今日"今"标记、UI整体打磨 |
+`useStore.ts` 会兼容旧数据：如果旧数据里还有 `roles` 字段，会自动迁移到当前周的 `weekRoles`。
+
+## GitHub 提交建议
+
+建议提交：
+
+```text
+electron/
+src/
+index.html
+vite.config.ts
+tsconfig.json
+package.json
+package-lock.json
+app.ico
+README.md
+.gitignore
+```
+
+不建议提交：
+
+```text
+node_modules/
+dist/
+weekly-app/
+release/
+build-output/
+app/
+*.asar
+_del_temp.js
+.electron-data/
+```
+
+如果要在 GitHub Releases 里发布可执行文件，可以只上传 `weekly-app/win-unpacked/周计划.exe` 或重新打包生成安装包，不需要把整个打包目录放进 Git 仓库。
+
+## 已知小事项
+
+- `release/`、`build-output/`、`app/` 是旧打包输出，不影响当前源码。
+- `weekly-app/` 是当前最新打包输出，但仍然属于构建产物。
+- 根目录的临时 `.asar` 文件不属于源码，建议不要提交。

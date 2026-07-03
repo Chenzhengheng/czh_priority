@@ -4,7 +4,7 @@
   "description": "基于《高效能人士的七个习惯》要事第一原则的周计划桌面工具",
   "main": "electron/main.js",
   "scripts": {
-    "dev": "concurrently \"vite\" \"wait-on http://localhost:5174 && electron . --user-data-dir=.electron-data\"",
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron . --user-data-dir=.electron-data\"",
     "start": "vite",
     "desktop": "electron . --user-data-dir=.electron-data",
     "build": "vite build && electron-builder --win",
