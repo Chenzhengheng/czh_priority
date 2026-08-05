@@ -64,6 +64,9 @@ weekly-app/
 - 技术栈：Electron 28 + React 18 + Vite 5 + TypeScript
 - 数据存储：Electron 环境下保存到本地 `userData/planner-data.json`；浏览器开发环境下使用 `localStorage`
 
+桌面版会在保存前自动解除数据文件的只读属性，并将上一版本保留为
+`planner-data.json.backup`。安装包只包含程序文件，不包含任何用户的计划数据。
+
 ## 核心功能
 
 - 按周管理角色和目标。

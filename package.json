@@ -1,6 +1,6 @@
 {
   "name": "weekly-planner",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "基于《高效能人士的七个习惯》要事第一原则的周计划桌面工具",
   "main": "electron/main.js",
   "scripts": {
@@ -8,7 +8,8 @@
     "start": "vite",
     "desktop": "electron . --user-data-dir=.electron-data",
     "build": "vite build && electron-builder --win",
-    "pack": "vite build && electron-builder --win --dir"
+    "pack": "vite build && electron-builder --win --dir",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "date-fns": "^3.6.0",
@@ -37,11 +38,14 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "!**/planner-data*.json",
+      "!**/.electron-data/**"
     ],
     "win": {
       "target": "nsis",
-      "icon": "app.ico"
+      "icon": "app.ico",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": true,

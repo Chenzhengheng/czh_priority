@@ -47,7 +47,7 @@ export default function App() {
   return (
     <div className="app-layout">
       {window.electronAPI && (
-        <button className="btn-slide-hide" onClick={() => window.electronAPI.hideWindow()} title="收起">
+        <button className="btn-slide-hide" onClick={() => window.electronAPI?.hideWindow()} title="收起">
           ›
         </button>
       )}
