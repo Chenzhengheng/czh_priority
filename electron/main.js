@@ -1,6 +1,6 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu } = require('electron')
 const path = require('path')
-const fs = require('fs')
+const { createDataStore } = require('./data-store')
 
 // 单实例锁
 const gotLock = app.requestSingleInstanceLock()
@@ -15,6 +15,7 @@ if (!gotLock) {
 app.setName('weekly-planner')
 
 const DATA_PATH = path.join(app.getPath('userData'), 'planner-data.json')
+const dataStore = createDataStore(DATA_PATH)
 
 let mainWindow = null
 let triggerWindow = null
@@ -129,28 +130,10 @@ function createTray() {
 }
 
 // IPC
-ipcMain.handle('load-data', () => readData())
-ipcMain.handle('save-data', (_, data) => writeData(data))
+ipcMain.handle('load-data', () => dataStore.readData())
+ipcMain.handle('save-data', (_, data) => dataStore.writeData(data))
 ipcMain.handle('hide-window', () => hideWindow())
 ipcMain.handle('show-window', () => showWindow())
-
-function readData() {
-  try {
-    if (fs.existsSync(DATA_PATH)) {
-      return JSON.parse(fs.readFileSync(DATA_PATH, 'utf-8'))
-    }
-  } catch (e) { console.error(e) }
-  return null
-}
-
-function writeData(data) {
-  try {
-    const dir = path.dirname(DATA_PATH)
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
-    fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2), 'utf-8')
-    return true
-  } catch (e) { console.error(e); return false }
-}
 
 app.whenReady().then(() => {
   createWindow()

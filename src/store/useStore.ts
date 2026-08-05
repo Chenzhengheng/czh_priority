@@ -61,7 +61,13 @@ export function useStore() {
   const save = useCallback((newData: AppData) => {
     setData(newData)
     if (window.electronAPI) {
-      window.electronAPI.saveData(newData)
+      void window.electronAPI.saveData(newData).then((saved) => {
+        if (!saved) {
+          window.alert('计划保存失败。请检查数据目录权限，并保留当前窗口后重试。')
+        }
+      }).catch(() => {
+        window.alert('计划保存失败。请检查数据目录权限，并保留当前窗口后重试。')
+      })
     } else {
       localStorage.setItem('planner-data', JSON.stringify(newData))
     }
